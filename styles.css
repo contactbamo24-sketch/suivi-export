@@ -418,3 +418,11 @@ body.kb .tabbar{display:none}
 .selrow.on .selbox{background:#6C3BFF;border-color:#6C3BFF}
 .selbar{display:flex;gap:10px;position:sticky;bottom:80px;z-index:5}
 .selbar .btn{flex:1}
+/* Fenêtre de confirmation interne (21/12) */
+.askbox{text-align:center;padding:6px 4px 2px}
+.askic{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;line-height:1;color:#fff;background:var(--grad,linear-gradient(135deg,#6C3BFF,#2F6BFF))}
+.askic.dg{background:linear-gradient(135deg,#FF4D6D,#E11D48)}
+.askbox p{font-size:16px;line-height:1.45;color:var(--ink,#14123B);margin:0 0 18px}
+.askbtns{display:flex;gap:10px}
+.askbtns .btn{flex:1}
+.btn.danger{background:linear-gradient(135deg,#FF4D6D,#E11D48);box-shadow:0 8px 20px rgba(225,29,72,.3)}

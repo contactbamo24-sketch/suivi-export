@@ -329,6 +329,14 @@ function modal(html){
   document.getElementById('mbg').addEventListener('click', function(e){ if(e.target.id==='mbg') closeModal(); });
 }
 function closeModal(){ document.getElementById('overlay').innerHTML=''; }
+// Fenêtre de confirmation interne (remplace confirm() du navigateur, qui affichait l'adresse du site) – 21/12
+function askBox(msg, onYes, danger){
+  var L={fr:['Annuler','Confirmer'],en:['Cancel','Confirm'],ar:['إلغاء','تأكيد'],es:['Cancelar','Confirmar'],tr:['Vazgeç','Onayla']}[lang]||['Annuler','Confirmer'];
+  modal('<div class="askbox"><div class="askic'+(danger?' dg':'')+'">!</div><p id="askMsg"></p><div class="askbtns"><button class="btn sec" id="askNo">'+L[0]+'</button><button class="btn'+(danger?' danger':'')+'" id="askYes">'+L[1]+'</button></div></div>');
+  document.getElementById('askMsg').textContent=msg;
+  document.getElementById('askNo').onclick=closeModal;
+  document.getElementById('askYes').onclick=function(){ closeModal(); onYes(); };
+}
 
 /* analysis thresholds (test defaults) */
 var TH = { iv:{min:0.72,max:0.84,unit:'dl/g',txt:'0,72 – 0,84'}, hu:{max:1.0,unit:'%',txt:'≤ 1,0'}, de:{min:0.25,max:0.40,unit:'g/cm³',txt:'0,25 – 0,40'}, co:{max:100,unit:'ppm',txt:'≤ 100'} };
@@ -1080,7 +1088,7 @@ function bindCommon(){
   app.querySelectorAll('[data-sel]').forEach(function(r){ r.onclick=function(){ var id=r.getAttribute('data-sel'), a=pageBags._sel||(pageBags._sel=[]), i=a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); var y=window.scrollY; render(); window.scrollTo(0,y); }; });
   app.querySelectorAll('[data-act="moreBags"]').forEach(function(b){ b.onclick=function(){ var y=window.scrollY; pageBags._n+=100; render(); window.scrollTo(0,y); }; });
   // cancel bag
-  app.querySelectorAll('[data-act="cancelBag"]').forEach(function(b){ b.onclick=function(){ if(confirm(t('cancel_q'))){ var bag=bagById(b.getAttribute('data-id')); bag.status='cancelled'; save(); render(); } }; });
+  app.querySelectorAll('[data-act="cancelBag"]').forEach(function(b){ b.onclick=function(){ askBox(t('cancel_q'), function(){ var bag=bagById(b.getAttribute('data-id')); bag.status='cancelled'; save(); render(); }, true); }; });
   // analyses
   app.querySelectorAll('#saveSheet,#pubSheet').forEach(function(){});
   var ss=document.getElementById('saveSheet'); if(ss) ss.onclick=function(){ saveSheet(false); };
@@ -1092,7 +1100,7 @@ function bindCommon(){
   // containers
   app.querySelectorAll('[data-act="newCont"]').forEach(function(b){ b.onclick=newContainer; });
   app.querySelectorAll('[data-act="pickBag"]').forEach(function(b){ b.onclick=function(){ pickBag(b.getAttribute('data-id')); }; });
-  app.querySelectorAll('[data-act="closeCont"]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-id'); if(confirm(t('close_q'))){ var c=db.containers.filter(function(x){return x.id===id;})[0]; c.status='closed'; c.closedBy=session.name; c.closedAt=nowStamp(); c.bagIds.forEach(function(bid){ var bb=bagById(bid); if(bb) bb.status='shipped'; }); save(); render(); } }; });
+  app.querySelectorAll('[data-act="closeCont"]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-id'); askBox(t('close_q'), function(){ var c=db.containers.filter(function(x){return x.id===id;})[0]; c.status='closed'; c.closedBy=session.name; c.closedAt=nowStamp(); c.bagIds.forEach(function(bid){ var bb=bagById(bid); if(bb) bb.status='shipped'; }); save(); render(); }); }; });
   app.querySelectorAll('[data-act="reopenCont"]').forEach(function(b){ b.onclick=function(){ var c=db.containers.filter(function(x){return x.id===b.getAttribute('data-id');})[0]; c.status='open'; c.bagIds.forEach(function(bid){ var bb=bagById(bid); if(bb) bb.status='reserved'; }); save(); render(); }; });
   app.querySelectorAll('[data-act="contPdf"]').forEach(function(b){ b.onclick=function(){ containerPdf(b.getAttribute('data-id')); }; });
   app.querySelectorAll('[data-act="contShare"]').forEach(function(b){ b.onclick=function(){ shareContainer(b.getAttribute('data-id')); }; });
@@ -1110,9 +1118,9 @@ function bindCommon(){
   app.querySelectorAll('[data-act="delUser"]').forEach(function(b){ b.onclick=function(){ db.users=db.users.filter(function(u){return u.id!==b.getAttribute('data-id');}); save(); render(); }; });
   app.querySelectorAll('[data-act="exportData"]').forEach(function(b){ b.onclick=exportData; });
   app.querySelectorAll('[data-per]').forEach(function(b){ b.onclick=function(){ db.settings.perSheet=+b.getAttribute('data-per'); save(); render(); }; });
-  app.querySelectorAll('[data-act="resetData"]').forEach(function(b){ b.onclick=function(){ if(confirm(t('reset_q'))){ db=seed(); save(); go('/dashboard'); render(); } }; });
-  app.querySelectorAll('[data-act="emptyData"]').forEach(function(b){ b.onclick=function(){ if(confirm('Effacer tous les big bags, conteneurs et analyses d\'exemple, et démarrer avec une appli vide ? Les produits, utilisateurs et paramètres sont gardés.')){ db.bags=[]; db.containers=[]; db.analyses=[]; db.counters={bag:0,cont:1}; save(); toast(t('saved')); go('/dashboard'); render(); } }; });
-  var imp=document.getElementById('impFile'); if(imp) imp.onchange=function(e){ var f=e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ try{ var nd=JSON.parse(rd.result); if(!nd || !nd.settings || !Array.isArray(nd.bags) || !Array.isArray(nd.products) || !Array.isArray(nd.users)) throw new Error('bad'); if(!confirm('Remplacer toutes les données de cette tablette par cette sauvegarde ?')) return; db=nd; save(); toast(t('saved')); render(); }catch(x){ toast('Fichier de sauvegarde invalide'); } }; rd.readAsText(f); };
+  app.querySelectorAll('[data-act="resetData"]').forEach(function(b){ b.onclick=function(){ askBox(t('reset_q'), function(){ db=seed(); save(); go('/dashboard'); render(); }, true); }; });
+  app.querySelectorAll('[data-act="emptyData"]').forEach(function(b){ b.onclick=function(){ askBox('Effacer tous les big bags, conteneurs et analyses d\'exemple, et démarrer avec une appli vide ? Les produits, utilisateurs et paramètres sont gardés.', function(){ db.bags=[]; db.containers=[]; db.analyses=[]; db.counters={bag:0,cont:1}; save(); toast(t('saved')); go('/dashboard'); render(); }, true); }; });
+  var imp=document.getElementById('impFile'); if(imp) imp.onchange=function(e){ var f=e.target.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ try{ var nd=JSON.parse(rd.result); if(!nd || !nd.settings || !Array.isArray(nd.bags) || !Array.isArray(nd.products) || !Array.isArray(nd.users)) throw new Error('bad'); askBox('Remplacer toutes les données de cette tablette par cette sauvegarde ?', function(){ db=nd; save(); toast(t('saved')); render(); }, true); }catch(x){ toast('Fichier de sauvegarde invalide'); } }; rd.readAsText(f); };
 }
 function refreshMetric(inp){
   var k=inp.getAttribute('data-k'), val=inp.value.trim(), has=val!=='', ok=has&&evalParam(k,val), m=MET[k];
