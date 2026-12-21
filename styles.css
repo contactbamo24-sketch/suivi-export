@@ -345,3 +345,59 @@ td{padding:10px 8px;border-top:1px solid var(--line);font-size:14px}
 .mx-en{color:#6f6f6f;font-size:11.5px;line-height:1.5}
 .mx-long .mx-t{margin-top:8px}
 .mx-long input{align-self:center}
+/* ===== Étiquettes A4 : 1 ou 2 par feuille (21/12) ===== */
+.lblopts{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;box-shadow:0 4px 14px rgba(20,18,59,.06)}
+.lblopts label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.lblopts select{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font:inherit;background:#fff}
+.sheetsbox{overflow:hidden;width:100%}
+.sheets{width:210mm;transform:scale(var(--k,1));transform-origin:top left}
+body.rtl .sheets{transform-origin:top right;margin-left:auto}
+.a4{width:210mm;height:297mm;background:#fff;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:0 8px 26px rgba(20,18,59,.14);page:lbl;direction:ltr;color:#14123B}
+.a4.one{padding:14mm}
+.a4.two .half{height:148.5mm;padding:7mm 9mm}
+.a4 .cut{position:absolute;left:0;right:0;top:148.5mm;border-top:.3mm dashed #B8B6CF;height:0}
+.a4 .cut span{position:absolute;left:50%;transform:translate(-50%,-50%);background:#fff;padding:0 3mm;font-size:7pt;color:#9A98B5;letter-spacing:.1em}
+.lbl{height:100%;display:flex;flex-direction:column;gap:3.5mm;font-family:Inter,system-ui,sans-serif}
+.lbl .lblhead{border-radius:4mm;padding:3mm 5mm;gap:3.5mm;margin:0}
+.lbl .lblhead .lt{font-size:15pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl .lblhead .ls{font-size:8pt}
+.lbl .lblband{border-radius:3.5mm;padding:2.4mm 5mm;margin:0}
+.lbl .lblband .bn{font-size:15pt}
+.lbl .lblband .mat{font-size:8pt;padding:1mm 3mm}
+.lbl .lblrow{flex:1;display:flex;gap:6mm;align-items:center;min-height:0}
+.lbl .lblinfo{flex:1;min-width:0}
+.lbl .lk{font-size:7.5pt;font-weight:700;letter-spacing:.08em;color:#6B6890}
+.lbl .ii+.ii{margin-top:3.5mm}
+.lbl .bbno{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:22pt;line-height:1.1;word-break:break-all}
+.lbl .bbw{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:36pt;color:var(--violet);line-height:1.05}
+.lbl .bbd{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:15pt}
+.lbl .qrbox{width:76mm;flex-shrink:0;border:.5mm solid #E3E1F0;border-radius:4mm;padding:3mm;text-align:center}
+.lbl .qrbox svg{width:100%!important;height:auto!important;display:block}
+.lbl .qrbox .scan{font-size:8pt;margin-top:1.5mm}
+.lbl .lblfoot{margin:0;padding:2mm;font-size:8.5pt;border-radius:3mm}
+.lbl.big{gap:6mm}
+.lbl.big .lblhead{padding:5mm 7mm;border-radius:6mm}
+.lbl.big .lblhead .lt{font-size:24pt}
+.lbl.big .lblhead .ls{font-size:10pt}
+.lbl.big .lblband{padding:4mm 7mm;border-radius:5mm}
+.lbl.big .lblband .bn{font-size:24pt}
+.lbl.big .lblrow{flex-direction:column;align-items:stretch;justify-content:center;gap:8mm}
+.lbl.big .lblinfo{flex:0 0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
+.lbl.big .ii+.ii{margin-top:0}
+.lbl.big .lk{font-size:9pt}
+.lbl.big .bbno{font-size:22pt}.lbl.big .bbw{font-size:30pt}.lbl.big .bbd{font-size:18pt}
+.lbl.big .qrbox{width:125mm;margin:0 auto;padding:5mm;border-radius:6mm}
+.lbl.big .qrbox .scan{font-size:12pt;margin-top:3mm}
+.lbl.big .lblfoot{font-size:11pt;padding:4mm}
+@page lbl{size:A4 portrait;margin:0}
+@media print{
+  .sheetwrap{padding:0!important}
+  .sheetsbox{overflow:visible}
+  .sheets{transform:none!important;height:auto!important;width:210mm}
+  .a4{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+  .a4:last-child{break-after:auto;page-break-after:auto}
+  .a4 .cut span{display:none}
+  .app{min-height:0!important;padding:0!important}
+  #overlay{display:none!important}
+  html,body{margin:0!important;padding:0!important;height:auto!important}
+}
