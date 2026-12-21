@@ -408,3 +408,13 @@ body.rtl .sheets{transform-origin:top right;margin-left:auto}
 }
 /* Pendant la saisie au clavier : barre du bas masquée (21/12) */
 body.kb .tabbar{display:none}
+/* Étiquettes : choix des big bags par feuille + sélection (21/12) */
+.lchk{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border:1px solid #E4E2F3;border-radius:12px;background:#fff;font-size:14px;cursor:pointer}
+.lchk input{width:20px;height:20px;flex:0 0 20px;accent-color:#6C3BFF}
+.selrow{cursor:pointer}
+.selbox{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:2px solid #C9C5E6;display:flex;align-items:center;justify-content:center;margin-right:10px;background:#fff}
+.selbox svg{width:16px;height:16px;stroke:#fff}
+.selrow.on{outline:2px solid #6C3BFF;background:#F2EEFF}
+.selrow.on .selbox{background:#6C3BFF;border-color:#6C3BFF}
+.selbar{display:flex;gap:10px;position:sticky;bottom:80px;z-index:5}
+.selbar .btn{flex:1}

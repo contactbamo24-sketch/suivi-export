@@ -412,6 +412,16 @@ body.rtl .sheets{transform-origin:top right;margin-left:auto}
 }
 /* Pendant la saisie au clavier : barre du bas masquée (21/12) */
 body.kb .tabbar{display:none}
+/* Étiquettes : choix des big bags par feuille + sélection (21/12) */
+.lchk{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border:1px solid #E4E2F3;border-radius:12px;background:#fff;font-size:14px;cursor:pointer}
+.lchk input{width:20px;height:20px;flex:0 0 20px;accent-color:#6C3BFF}
+.selrow{cursor:pointer}
+.selbox{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:2px solid #C9C5E6;display:flex;align-items:center;justify-content:center;margin-right:10px;background:#fff}
+.selbox svg{width:16px;height:16px;stroke:#fff}
+.selrow.on{outline:2px solid #6C3BFF;background:#F2EEFF}
+.selrow.on .selbox{background:#6C3BFF;border-color:#6C3BFF}
+.selbar{display:flex;gap:10px;position:sticky;bottom:80px;z-index:5}
+.selbar .btn{flex:1}
 </style></head><body><div id="app" class="app"></div><div id="overlay"></div>
 <script>
 //---------------------------------------------------------------------
@@ -2913,6 +2923,14 @@ var I18N_Y = {
   es:{ lbl_per_sheet:'Etiquetas por hoja A4', lbl_one:'1 etiqueta grande', lbl_two:'2 etiquetas (ahorro)', lbl_second:'2ª etiqueta de la hoja', lbl_same:'El mismo big bag (2 caras)', lbl_none:'Ninguna', lbl_batch:'Etiquetas por imprimir', lbl_batch_sub:'big bags sin imprimir · 2 por hoja', lbl_mark:'Marcar como impresas', lbl_cut:'Cortar aquí', more:'Ver más', admin_only:'Solo administrador', filter_bags:'Buscar un n.º o producto', others:'más: escriba para buscar', printed:'Impresa' },
   tr:{ lbl_per_sheet:'A4 sayfa başına etiket', lbl_one:'1 büyük etiket', lbl_two:'2 etiket (tasarruf)', lbl_second:'Sayfadaki 2. etiket', lbl_same:'Aynı big bag (2 yüz)', lbl_none:'Yok', lbl_batch:'Yazdırılacak etiketler', lbl_batch_sub:'henüz yazdırılmamış big bag · sayfada 2', lbl_mark:'Yazdırıldı olarak işaretle', lbl_cut:'Buradan kesin', more:'Daha fazla', admin_only:'Yalnızca yönetici', filter_bags:'No veya ürün ara', others:'diğer: aramak için yazın', printed:'Yazdırıldı' }
 };
+var I18N_Z={
+ fr:{ lbl_which:'Étiquettes de cette feuille', lbl_pos:'Position sur la feuille', lbl_top:'Haut', lbl_bot:'Bas (feuille déjà entamée)', sel_mode:'Sélectionner pour imprimer', sel_print:'Imprimer la sélection', sel_cancel:'Annuler', next_s:'suivant', prev_s:'précédent' },
+ en:{ lbl_which:'Labels on this sheet', lbl_pos:'Position on the sheet', lbl_top:'Top', lbl_bot:'Bottom (sheet already used)', sel_mode:'Select to print', sel_print:'Print selection', sel_cancel:'Cancel', next_s:'next', prev_s:'previous' },
+ ar:{ lbl_which:'بطاقات هذه الورقة', lbl_pos:'المكان في الورقة', lbl_top:'أعلى', lbl_bot:'أسفل', sel_mode:'تحديد للطباعة', sel_print:'طباعة المحدد', sel_cancel:'إلغاء', next_s:'التالي', prev_s:'السابق' },
+ es:{ lbl_which:'Etiquetas de esta hoja', lbl_pos:'Posición en la hoja', lbl_top:'Arriba', lbl_bot:'Abajo (hoja ya usada)', sel_mode:'Seleccionar para imprimir', sel_print:'Imprimir selección', sel_cancel:'Cancelar', next_s:'siguiente', prev_s:'anterior' },
+ tr:{ lbl_which:'Bu sayfadaki etiketler', lbl_pos:'Sayfadaki konum', lbl_top:'Üst', lbl_bot:'Alt (kullanılmış sayfa)', sel_mode:'Yazdırmak için seç', sel_print:'Seçimi yazdır', sel_cancel:'İptal', next_s:'sonraki', prev_s:'önceki' }
+};
+Object.keys(I18N_Z).forEach(function(l){ Object.keys(I18N_Z[l]).forEach(function(k){ I18N[l][k]=I18N_Z[l][k]; }); });
 Object.keys(I18N_Y).forEach(function(l){ Object.keys(I18N_Y[l]).forEach(function(k){ I18N[l][k]=I18N_Y[l][k]; }); });
 Object.keys(I18N_X).forEach(function(l){ Object.keys(I18N_X[l]).forEach(function(k){ I18N[l][k]=I18N_X[l][k]; }); });
 var RTL = { ar: true };
@@ -3331,12 +3349,16 @@ function pageBags(){
     return (b.no+' '+p.name).toLowerCase().indexOf(q)>=0;
   });
   if (!pageBags._n) pageBags._n=50;
-  var rows = list.slice(0,pageBags._n).map(bagRow).join('') || '<div style="color:var(--muted);text-align:center;padding:24px 18px;font-size:14px">'+t('no_bags')+'</div>';
+  var selm=!!pageBags._selMode, sel=pageBags._sel||[];
+  var rowf = selm ? function(b){ var p=product(b.productId), on=sel.indexOf(b.id)>=0;
+      return '<div class="row-card selrow'+(on?' on':'')+'" data-sel="'+b.id+'"><span class="selbox">'+(on?svg('check'):'')+'</span><div class="rc-main"><div class="rc-no">'+esc(b.no)+'</div><div class="rc-sub">'+esc(p.name)+' · '+fmtKg(b.weightKg)+'</div></div>'+(b.printed?'<span class="chip ok">'+t('printed')+'</span>':'')+'</div>'; } : bagRow;
+  var rows = list.slice(0,pageBags._n).map(rowf).join('') || '<div style="color:var(--muted);text-align:center;padding:24px 18px;font-size:14px">'+t('no_bags')+'</div>';
   if (list.length>pageBags._n) rows+='<div class="pad" style="margin:4px 0 10px"><button class="btn sec" data-act="moreBags">'+t('more')+' ('+(list.length-pageBags._n)+')</button></div>';
   var np=db.bags.filter(function(b){ return !b.printed && b.status!=='cancelled' && b.status!=='shipped'; }).length;
   return hero(t('nav_bags'), list.length+' big bags', {})+
   '<div class="search" style="margin-top:-26px"><span>'+svg('search')+'</span><input id="bq" placeholder="'+t('search')+'" value="'+esc(pageBags._q)+'"></div>'+
-  (np?'<div class="pad" style="margin-top:12px"><a class="btn sec" href="#/print/batch">'+svg('print')+' '+t('lbl_batch')+' ('+np+')</a></div>':'')+
+  (selm ? '<div class="pad selbar"><button class="btn" data-act="selPrint"'+(sel.length?'':' disabled')+'>'+svg('print')+' '+t('sel_print')+' ('+sel.length+')</button><button class="btn sec" data-act="selCancel" style="flex:0 0 32%">'+t('sel_cancel')+'</button></div>'
+        : '<div class="pad" style="margin-top:12px;display:flex;gap:10px">'+(np?'<a class="btn sec" href="#/print/batch">'+svg('print')+' '+t('lbl_batch')+' ('+np+')</a>':'')+'<button class="btn sec" data-act="selMode">'+svg('check')+' '+t('sel_mode')+'</button></div>')+
   '<div style="height:12px"></div>'+rows;
 }
 
@@ -3604,8 +3626,9 @@ function labelHtml(b, big){
     '<div class="lblfoot">'+svg('scan')+' '+en.scan_hint_lbl+'</div>'+
   '</div>';
 }
-function sheetsHtml(bags, per){
+function sheetsHtml(bags, per, bottom){
   var out='', i;
+  if (per===2 && bags.length===1 && bottom){ return '<div class="a4 two"><div class="half"></div><div class="cut"><span>✂ '+t('lbl_cut')+'</span></div><div class="half">'+labelHtml(bags[0],false)+'</div></div>'; }
   if (per===1){ for(i=0;i<bags.length;i++) out+='<div class="a4 one">'+labelHtml(bags[i],true)+'</div>'; return out; }
   for(i=0;i<bags.length;i+=2){
     out+='<div class="a4 two"><div class="half">'+labelHtml(bags[i],false)+'</div><div class="cut"><span>✂ '+t('lbl_cut')+'</span></div><div class="half">'+(bags[i+1]?labelHtml(bags[i+1],false):'')+'</div></div>';
@@ -3625,7 +3648,11 @@ function renderLabel(id){
   if (id && id.charAt(0)==='c' && id!=='batch'){ return renderContainerPdf(id.slice(1)); }
   if (id && id.charAt(0)==='a'){ return renderAnalysisPdf(id.slice(1)); }
   var s=db.settings, per=s.perSheet||2, bags, bar='', back;
-  if (id==='batch'){
+  if (id==='sel'){
+    bags=(pageBags._sel||[]).map(bagById).filter(Boolean).sort(function(x,y){ return db.bags.indexOf(x)-db.bags.indexOf(y); });
+    back='#/bags';
+    bar='<div class="lblopts"><b>'+bags.length+'</b> big bags · '+(per===2?Math.ceil(bags.length/2):bags.length)+' A4</div>';
+  } else if (id==='batch'){
     bags=db.bags.filter(function(b){ return !b.printed && b.status!=='cancelled' && b.status!=='shipped'; });
     back='#/bags';
     bar='<div class="lblopts"><b>'+bags.length+'</b> '+t('lbl_batch_sub').replace('2 par feuille', per===2?'2 par feuille':'1 par feuille')+'</div>';
@@ -3635,26 +3662,39 @@ function renderLabel(id){
     if (!b){ app.innerHTML='<div class="main">—</div>'; return; }
     back='#/bag/'+b.id; bags=[b];
     if (per===2){
-      if (renderLabel._for!==b.id){ renderLabel._for=b.id;
-        var nxt=db.bags.filter(function(x){ return x.id!==b.id && !x.printed && x.status!=='cancelled' && x.status!=='shipped'; }).pop();
-        renderLabel._second = nxt ? nxt.id : 'same'; }
-      var sec=renderLabel._second;
-      var cand=db.bags.filter(function(x){ return x.id!==b.id && x.status!=='cancelled' && x.status!=='shipped'; }).slice(-30).reverse();
-      bar='<div class="lblopts"><label>'+t('lbl_second')+'</label><select id="lsec">'+
-        '<option value="same"'+(sec==='same'?' selected':'')+'>'+t('lbl_same')+' · '+esc(b.no)+'</option>'+
-        cand.map(function(x){ return '<option value="'+x.id+'"'+(sec===x.id?' selected':'')+'>'+esc(x.no)+' · '+esc(product(x.productId).name)+(x.printed?' ('+t('printed')+')':'')+'</option>'; }).join('')+
-        '<option value="none"'+(sec==='none'?' selected':'')+'>'+t('lbl_none')+'</option></select></div>';
-      if (sec==='same') bags=[b,b]; else if (sec!=='none' && bagById(sec)) bags=[b,bagById(sec)];
+      var live=function(x){ return x.status!=='cancelled' && x.status!=='shipped'; };
+      if (renderLabel._for!==b.id){ renderLabel._for=b.id; renderLabel._pos='top'; renderLabel._use={a:true,b:true};
+        var idx=db.bags.indexOf(b), pick=null, k;
+        for(k=idx-1;k>=0;k--){ if(live(db.bags[k]) && !db.bags[k].printed){ pick=db.bags[k]; break; } }   // big bag précédent en attente
+        if(!pick) for(k=idx+1;k<db.bags.length;k++){ if(live(db.bags[k])){ pick=db.bags[k]; break; } }      // sinon le suivant
+        if(!pick) for(k=idx-1;k>=0;k--){ if(live(db.bags[k])){ pick=db.bags[k]; break; } }                  // sinon le précédent
+        renderLabel._second = pick ? pick.id : 'none'; }
+      var sec=renderLabel._second, other=(sec!=='none'&&sec!=='same')?bagById(sec):null;
+      var pair = other ? (db.bags.indexOf(other)<db.bags.indexOf(b) ? [other,b] : [b,other]) : (sec==='same'?[b,b]:[b]);
+      var use=renderLabel._use;
+      var cand=db.bags.filter(function(x){ return x.id!==b.id && live(x); }).slice(-40).reverse();
+      bar='<div class="lblopts"><label>'+t('lbl_which')+'</label>'+
+        pair.map(function(x,n){ var key=n===0?'a':'b'; return '<label class="lchk"><input type="checkbox" data-use="'+key+'"'+(use[key]?' checked':'')+'> <b>'+esc(x.no)+'</b> · '+esc(product(x.productId).name)+' · '+fmtKg(x.weightKg)+(x.printed?' <span class="chip ok" style="font-size:10px">'+t('printed')+'</span>':'')+'</label>'; }).join('')+
+        '<label style="margin-top:10px">'+t('lbl_second')+'</label><select id="lsec">'+
+        cand.map(function(x){ var r=db.bags.indexOf(x)>db.bags.indexOf(b)?t('next_s'):t('prev_s'); return '<option value="'+x.id+'"'+(sec===x.id?' selected':'')+'>'+esc(x.no)+' · '+esc(product(x.productId).name)+' ('+r+(x.printed?', '+t('printed'):'')+')</option>'; }).join('')+
+        '<option value="none"'+(sec==='none'?' selected':'')+'>'+t('lbl_none')+'</option>'+
+        '<option value="same"'+(sec==='same'?' selected':'')+'>'+t('lbl_same')+'</option></select>';
+      bags=pair.filter(function(x,n){ return use[n===0?'a':'b']; });
+      if (bags.length===1) bar+='<label style="margin-top:10px">'+t('lbl_pos')+'</label><div class="seg" id="lpos"><button type="button" data-pos="top" class="'+(renderLabel._pos!=='bot'?'on':'')+'">'+t('lbl_top')+'</button><button type="button" data-pos="bot" class="'+(renderLabel._pos==='bot'?'on':'')+'">'+t('lbl_bot')+'</button></div>';
+      bar+='</div>';
+      if (!bags.length) bags=[];
     }
   }
   app.innerHTML =
   '<div class="sheetwrap">'+
   '<div class="noprint-bar"><a class="btn sec sm" href="'+back+'">'+t('back')+'</a><button class="btn sm" id="doPrint">'+svg('print')+' '+t('print')+'</button></div>'+
   '<div class="noprint">'+bar+'</div>'+
-  '<div class="sheetsbox"><div class="sheets">'+sheetsHtml(bags, per)+'</div></div></div>';
+  (bags.length?'<div class="sheetsbox"><div class="sheets">'+sheetsHtml(bags, per, renderLabel._pos==='bot' && id!=='batch' && id!=='sel')+'</div></div>':'<div class="card" style="text-align:center;color:var(--muted)">0</div>')+'</div>';
   fitSheets();
-  var ls=document.getElementById('lsec'); if(ls) ls.onchange=function(){ renderLabel._second=ls.value; render(); };
-  document.getElementById('doPrint').onclick=function(){ markPrinted(bags); window.print(); };
+  var ls=document.getElementById('lsec'); if(ls) ls.onchange=function(){ renderLabel._second=ls.value; renderLabel._use={a:true,b:true}; render(); };
+  app.querySelectorAll('[data-use]').forEach(function(c){ c.onchange=function(){ renderLabel._use[c.getAttribute('data-use')]=c.checked; render(); }; });
+  app.querySelectorAll('[data-pos]').forEach(function(x){ x.onclick=function(){ renderLabel._pos=x.getAttribute('data-pos'); render(); }; });
+  document.getElementById('doPrint').onclick=function(){ if(!bags.length) return; markPrinted(bags); window.print(); };
 }
 function renderContainerPdf(cid){
   var c = db.containers.filter(function(x){return x.id===cid;})[0];
@@ -3758,6 +3798,10 @@ function bindCommon(){
   var sp=document.getElementById('savePrint'); if(sp) sp.onclick=function(){ doSaveBag(true); };
   // bags search
   var bq=document.getElementById('bq'); if(bq){ bq.oninput=function(){ pageBags._q=bq.value; pageBags._n=50; clearTimeout(pageBags._tm); pageBags._tm=setTimeout(function(){ render(); var x=document.getElementById('bq'); if(x){ x.focus(); x.setSelectionRange(x.value.length,x.value.length); } }, 180); }; }
+  app.querySelectorAll('[data-act="selMode"]').forEach(function(b){ b.onclick=function(){ pageBags._selMode=true; pageBags._sel=[]; render(); }; });
+  app.querySelectorAll('[data-act="selCancel"]').forEach(function(b){ b.onclick=function(){ pageBags._selMode=false; pageBags._sel=[]; render(); }; });
+  app.querySelectorAll('[data-act="selPrint"]').forEach(function(b){ b.onclick=function(){ if(!(pageBags._sel||[]).length) return; go('/print/sel'); }; });
+  app.querySelectorAll('[data-sel]').forEach(function(r){ r.onclick=function(){ var id=r.getAttribute('data-sel'), a=pageBags._sel||(pageBags._sel=[]), i=a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); var y=window.scrollY; render(); window.scrollTo(0,y); }; });
   app.querySelectorAll('[data-act="moreBags"]').forEach(function(b){ b.onclick=function(){ var y=window.scrollY; pageBags._n+=100; render(); window.scrollTo(0,y); }; });
   // cancel bag
   app.querySelectorAll('[data-act="cancelBag"]').forEach(function(b){ b.onclick=function(){ if(confirm(t('cancel_q'))){ var bag=bagById(b.getAttribute('data-id')); bag.status='cancelled'; save(); render(); } }; });
@@ -4005,7 +4049,8 @@ document.addEventListener('keydown', function(e){
 function kbState(){
   var a=document.activeElement, typing=!!(a && (a.tagName==='TEXTAREA' || a.tagName==='SELECT' || (a.tagName==='INPUT' && !/^(checkbox|radio|button|submit|file|color)$/i.test(a.type))));
   var vv=window.visualViewport, small = vv ? (vv.height < window.innerHeight*0.8) : false;
-  document.body.classList.toggle('kb', typing || small);
+  var touch=!!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  document.body.classList.toggle('kb', touch && (typing || small));
 }
 document.addEventListener('focusin', kbState);
 document.addEventListener('focusout', function(){ setTimeout(kbState, 60); });
