@@ -405,6 +405,11 @@ body.rtl .sheets{transform-origin:top right;margin-left:auto}
   #overlay{display:none!important}
   html,body{margin:0!important;padding:0!important;height:auto!important}
 }
+/* Tablettes et petits écrans : l'appli occupe toute la largeur (21/12) */
+@media (max-width:900px){
+  .app,.tabbar,.modal{max-width:none}
+  .app{box-shadow:none}
+}
 </style></head><body><div id="app" class="app"></div><div id="overlay"></div>
 <script>
 //---------------------------------------------------------------------
