@@ -1281,6 +1281,21 @@ function mxSave(){
 /* ---------- install prompt + boot ---------- */
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredInstall=e; });
 if ('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+/* Clavier tablette : « Aller à / Entrée » ferme le clavier ; barre du bas cachée pendant la saisie (21/12) */
+document.addEventListener('keydown', function(e){
+  if (e.key!=='Enter' && e.keyCode!==13) return;
+  var el=e.target; if(!el || el.tagName!=='INPUT') return;
+  if (el.closest && el.closest('form')) return;   // formulaires (code de service) : comportement normal
+  e.preventDefault(); el.blur();
+});
+function kbState(){
+  var a=document.activeElement, typing=!!(a && (a.tagName==='TEXTAREA' || a.tagName==='SELECT' || (a.tagName==='INPUT' && !/^(checkbox|radio|button|submit|file|color)$/i.test(a.type))));
+  var vv=window.visualViewport, small = vv ? (vv.height < window.innerHeight*0.8) : false;
+  document.body.classList.toggle('kb', typing || small);
+}
+document.addEventListener('focusin', kbState);
+document.addEventListener('focusout', function(){ setTimeout(kbState, 60); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', kbState);
 document.addEventListener('click', function(e){
   var c = e.target.closest ? e.target.closest('[data-close]') : null;
   if (c){ closeModal(); return; }

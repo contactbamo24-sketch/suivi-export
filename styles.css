@@ -406,3 +406,5 @@ body.rtl .sheets{transform-origin:top right;margin-left:auto}
   .app,.tabbar,.modal{max-width:none}
   .app{box-shadow:none}
 }
+/* Pendant la saisie au clavier : barre du bas masquée (21/12) */
+body.kb .tabbar{display:none}
